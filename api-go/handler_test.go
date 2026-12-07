@@ -50,6 +50,9 @@ func TestBuatRekomendasiDitolak(t *testing.T) {
 		pesan string
 	}{
 		{"bukan JSON", `halo`, "body harus JSON"},
+		{"tanpa nama_petani", `{"komoditas":"padi","luas_ha":1,"hara_tanah":{"n":"sedang","p":"sedang","k":"sedang"}}`, "Nama petani wajib diisi"},
+		{"nama_petani kosong", `{"nama_petani":"","komoditas":"padi","luas_ha":1,"hara_tanah":{"n":"sedang","p":"sedang","k":"sedang"}}`, "Nama petani wajib diisi"},
+		{"nama_petani hanya spasi", `{"nama_petani":"   ","komoditas":"padi","luas_ha":1,"hara_tanah":{"n":"sedang","p":"sedang","k":"sedang"}}`, "Nama petani wajib diisi"},
 		{"komoditas tidak dikenal", `{"nama_petani":"Pak Tani","komoditas":"tebu","luas_ha":1,"hara_tanah":{"n":"sedang","p":"sedang","k":"sedang"}}`, "Komoditas harus padi, jagung, atau kedelai"},
 		{"hara salah", `{"nama_petani":"Pak Tani","komoditas":"padi","luas_ha":1,"hara_tanah":{"n":"x","p":"sedang","k":"sedang"}}`, "Hara tanah N, P, dan K harus rendah, sedang, atau tinggi"},
 	}

@@ -8,6 +8,16 @@ test("form lengkap dianggap valid", () => {
   assert.equal(validasiForm({ nama_petani: "Pak Tani", komoditas: "padi", luas_ha: "1.5", hara_tanah: sedang }), null);
 });
 
+test("nama petani kosong atau hanya spasi ditolak", () => {
+  for (const nama_petani of [undefined, "", "   "]) {
+    assert.equal(
+      validasiForm({ nama_petani, komoditas: "padi", luas_ha: "1", hara_tanah: sedang }),
+      "Nama petani wajib diisi",
+      `nama_petani = ${JSON.stringify(nama_petani)}`,
+    );
+  }
+});
+
 test("komoditas tidak dikenal ditolak", () => {
   assert.equal(
     validasiForm({ nama_petani: "Pak Tani", komoditas: "tebu", luas_ha: "1", hara_tanah: sedang }),
