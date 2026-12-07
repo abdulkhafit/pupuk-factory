@@ -103,3 +103,32 @@ func TestRingkasan(t *testing.T) {
 		t.Errorf("ringkasan = %+v, ingin %+v", r, ingin)
 	}
 }
+
+func TestNamaPetaniWajib(t *testing.T) {
+	kasus := []struct {
+		nama   string
+		body   string
+		status int
+		pesan  string
+	}{
+		{"tanpa field nama_petani", `{"komoditas":"padi","luas_ha":1,"hara_tanah":{"n":"sedang","p":"sedang","k":"sedang"}}`, http.StatusBadRequest, "Nama petani wajib diisi"},
+		{"nama_petani kosong", `{"nama_petani":"","komoditas":"padi","luas_ha":1,"hara_tanah":{"n":"sedang","p":"sedang","k":"sedang"}}`, http.StatusBadRequest, "Nama petani wajib diisi"},
+		{"nama_petani hanya spasi", `{"nama_petani":"   ","komoditas":"padi","luas_ha":1,"hara_tanah":{"n":"sedang","p":"sedang","k":"sedang"}}`, http.StatusBadRequest, "Nama petani wajib diisi"},
+		{"nama_petani valid", `{"nama_petani":"Pak Tani","komoditas":"padi","luas_ha":1,"hara_tanah":{"n":"sedang","p":"sedang","k":"sedang"}}`, http.StatusCreated, ""},
+	}
+	for _, k := range kasus {
+		t.Run(k.nama, func(t *testing.T) {
+			rec := kirim(t, NewRouter(NewStore()), http.MethodPost, "/rekomendasi", k.body)
+			if rec.Code != k.status {
+				t.Fatalf("status = %d, ingin %d", rec.Code, k.status)
+			}
+			if k.pesan != "" {
+				var e map[string]string
+				_ = json.NewDecoder(rec.Body).Decode(&e)
+				if e["error"] != k.pesan {
+					t.Errorf("error = %q, ingin %q", e["error"], k.pesan)
+				}
+			}
+		})
+	}
+}
