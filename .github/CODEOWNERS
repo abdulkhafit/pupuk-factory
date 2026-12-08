@@ -1,0 +1,7 @@
+# Ganti $(gh api user --jq .login) dengan username GitHub pemilik repo.
+# File aturan agent dan workflow CI wajib direview pemilik, supaya agent tidak bisa melonggarkan aturan diam-diam.
+/.github/                  @$(gh api user --jq .login)
+/AGENTS.md                 @$(gh api user --jq .login)
+/opencode.jsonc            @$(gh api user --jq .login)
+/.kiro/steering/           @$(gh api user --jq .login)
+/docs/checklist-review.md  @$(gh api user --jq .login)
