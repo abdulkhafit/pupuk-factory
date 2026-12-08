@@ -183,6 +183,23 @@ func TestRingkasan(t *testing.T) {
 	}
 }
 
+func TestRingkasanTanpaData(t *testing.T) {
+	h := NewRouter(NewStore())
+
+	rec := kirim(t, h, http.MethodGet, "/ringkasan", "")
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d, ingin 200; body %s", rec.Code, rec.Body)
+	}
+	var r Ringkasan
+	if err := json.NewDecoder(rec.Body).Decode(&r); err != nil {
+		t.Fatalf("body bukan JSON ringkasan: %v; body %s", err, rec.Body)
+	}
+	ingin := Ringkasan{}
+	if r != ingin {
+		t.Errorf("ringkasan = %+v, ingin %+v", r, ingin)
+	}
+}
+
 func TestNamaPetaniWajib(t *testing.T) {
 	kasus := []struct {
 		nama   string
