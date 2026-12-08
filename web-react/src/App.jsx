@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { KOMODITAS, TINGKAT_HARA, validasiForm } from "./lib/validasi.mjs";
 import { bacaAngka } from "./lib/angka.mjs";
+import { keCsv, NAMA_FILE_CSV } from "./lib/csv.mjs";
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:8080";
 const FORM_KOSONG = { nama_petani: "", komoditas: "padi", luas_ha: "", hara_tanah: { n: "sedang", p: "sedang", k: "sedang" } };
@@ -49,6 +50,16 @@ export default function App() {
   const ubah = (k) => (e) => setForm({ ...form, [k]: e.target.value });
   const ubahHara = (k) => (e) => setForm({ ...form, hara_tanah: { ...form.hara_tanah, [k]: e.target.value } });
 
+  function eksporCsv() {
+    const blob = new Blob([keCsv(daftar)], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = NAMA_FILE_CSV;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   return (
     <main>
       <h1>Rekomendasi Dosis Pupuk</h1>
@@ -75,6 +86,9 @@ export default function App() {
       </form>
       {pesan && <p>{pesan}</p>}
       <h2>Riwayat</h2>
+      <button type="button" onClick={eksporCsv} disabled={daftar.length === 0}>
+        Export riwayat ke CSV
+      </button>
       <ul>
         {daftar.map((r) => (
           <li key={r.id}>
