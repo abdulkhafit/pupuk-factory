@@ -2,7 +2,7 @@
 // dari API Sentry (stack trace) dan, bila bisa, endpoint dibaca dari kode di GitHub.
 // Semua panggilan hanya membaca. Gagal = null, bot tetap jalan dengan judul + tautan saja.
 
-const SENTRY_API = "https://sentry.io/api/0";
+const SENTRY_API = process.env.SENTRY_API_URL || "https://de.sentry.io/api/0";
 const MAKS_FRAME = 5;
 // Folder aplikasi di repo: path absolut di server (mis. /home/<user>/pupuk-factory/api-go/x.go) dipotong mulai dari sini.
 const FOLDER_APLIKASI = /(?:^|\/)((?:api-go|web-react)\/.+)$/;
