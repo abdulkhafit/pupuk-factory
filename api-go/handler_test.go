@@ -71,6 +71,34 @@ func TestBuatRekomendasiDitolak(t *testing.T) {
 	}
 }
 
+func TestLuasLahanHarusLebihDariNol(t *testing.T) {
+	kasus := []struct {
+		nama   string
+		body   string
+		status int
+		pesan  string
+	}{
+		{"luas 0", `{"nama_petani":"Pak Tani","komoditas":"padi","luas_ha":0,"hara_tanah":{"n":"sedang","p":"sedang","k":"sedang"}}`, http.StatusBadRequest, "Luas lahan harus lebih dari 0"},
+		{"luas negatif", `{"nama_petani":"Pak Tani","komoditas":"padi","luas_ha":-2,"hara_tanah":{"n":"sedang","p":"sedang","k":"sedang"}}`, http.StatusBadRequest, "Luas lahan harus lebih dari 0"},
+		{"luas 1.5 valid", `{"nama_petani":"Pak Tani","komoditas":"padi","luas_ha":1.5,"hara_tanah":{"n":"sedang","p":"sedang","k":"sedang"}}`, http.StatusCreated, ""},
+	}
+	for _, k := range kasus {
+		t.Run(k.nama, func(t *testing.T) {
+			rec := kirim(t, NewRouter(NewStore()), http.MethodPost, "/rekomendasi", k.body)
+			if rec.Code != k.status {
+				t.Fatalf("status = %d, ingin %d; body %s", rec.Code, k.status, rec.Body)
+			}
+			if k.pesan != "" {
+				var e map[string]string
+				_ = json.NewDecoder(rec.Body).Decode(&e)
+				if e["error"] != k.pesan {
+					t.Errorf("error = %q, ingin %q", e["error"], k.pesan)
+				}
+			}
+		})
+	}
+}
+
 func TestAmbilRekomendasi(t *testing.T) {
 	h := NewRouter(NewStore())
 	kirim(t, h, http.MethodPost, "/rekomendasi", `{"nama_petani":"Bu Sari","komoditas":"jagung","luas_ha":1,"hara_tanah":{"n":"sedang","p":"sedang","k":"sedang"}}`)
