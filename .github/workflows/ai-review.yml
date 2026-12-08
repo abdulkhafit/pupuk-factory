@@ -39,7 +39,7 @@ jobs:
       PR_TITLE: ${{ github.event.pull_request.title }}
       GH_TOKEN: ${{ github.token }}
       MODEL_API_KEY: ${{ secrets.MODEL_API_KEY }}
-      MODEL_BASE_URL: ${{ vars.AI_REVIEW_BASE_URL || 'https://ai.sumopod.com/v1' }}
+      MODEL_BASE_URL: ${{ vars.AI_REVIEW_BASE_URL || 'https://api.pupuk.ai/api/agents/openai/v1' }}
       MODEL_NAME: ${{ vars.AI_REVIEW_MODEL || 'deepseek-v4.1-flash-1017' }}
       # Batas ukuran diff yang dikirim ke model (kendali biaya token).
       MAX_DIFF_BYTES: "60000"
