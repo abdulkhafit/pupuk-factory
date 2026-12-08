@@ -30,10 +30,14 @@ func (s *Store) Add(r Rekomendasi) Rekomendasi {
 }
 
 // Get mengambil satu rekomendasi berdasarkan ID.
-func (s *Store) Get(id int) Rekomendasi {
+// Nilai kedua bernilai false jika ID tidak ditemukan.
+func (s *Store) Get(id int) (Rekomendasi, bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	return s.data[id-1]
+	if id < 1 || id > len(s.data) {
+		return Rekomendasi{}, false
+	}
+	return s.data[id-1], true
 }
 
 func (s *Store) All() []Rekomendasi {
