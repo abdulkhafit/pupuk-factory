@@ -47,6 +47,9 @@ const IsiKarungKg = 50
 // hitungDosis menghitung kebutuhan pupuk (kg) untuk satu lahan.
 // dosis = dosis dasar per ha × faktor hara × luas, dibulatkan ke kg terdekat.
 func hitungDosis(komoditas string, luasHa float64, hara HaraTanah) (Dosis, error) {
+	if luasHa <= 0 {
+		return Dosis{}, errors.New("Luas lahan harus lebih dari 0")
+	}
 	dasar, ok := dosisDasarPerHa[strings.ToLower(strings.TrimSpace(komoditas))]
 	if !ok {
 		return Dosis{}, errors.New("Komoditas harus padi, jagung, atau kedelai")
