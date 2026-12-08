@@ -99,6 +99,30 @@ func TestLuasLahanHarusLebihDariNol(t *testing.T) {
 	}
 }
 
+func TestLuasLahanHarusPositif(t *testing.T) {
+	kasus := []struct {
+		nama  string
+		luas  string
+		ingin int
+	}{
+		{"luas nol ditolak", "0", http.StatusBadRequest},
+		{"luas negatif ditolak", "-2", http.StatusBadRequest},
+		{"luas desimal positif diterima", "1.5", http.StatusCreated},
+	}
+	for _, k := range kasus {
+		t.Run(k.nama, func(t *testing.T) {
+			body := `{"nama_petani":"Pak Tani","komoditas":"padi","luas_ha":` + k.luas + `,"hara_tanah":{"n":"sedang","p":"sedang","k":"sedang"}}`
+			rec := kirim(t, NewRouter(NewStore()), http.MethodPost, "/rekomendasi", body)
+			if rec.Code != k.ingin {
+				t.Fatalf("status = %d, ingin %d; body %s", rec.Code, k.ingin, rec.Body)
+			}
+			if k.ingin == http.StatusBadRequest && !strings.Contains(rec.Body.String(), "Luas lahan harus lebih dari 0") {
+				t.Errorf("pesan error = %s", rec.Body)
+			}
+		})
+	}
+}
+
 func TestAmbilRekomendasi(t *testing.T) {
 	h := NewRouter(NewStore())
 	kirim(t, h, http.MethodPost, "/rekomendasi", `{"nama_petani":"Bu Sari","komoditas":"jagung","luas_ha":1,"hara_tanah":{"n":"sedang","p":"sedang","k":"sedang"}}`)

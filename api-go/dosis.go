@@ -54,6 +54,9 @@ func hitungDosis(komoditas string, luasHa float64, hara HaraTanah) (Dosis, error
 	if !ok {
 		return Dosis{}, errors.New("Komoditas harus padi, jagung, atau kedelai")
 	}
+	if luasHa <= 0 {
+		return Dosis{}, errors.New("Luas lahan harus lebih dari 0")
+	}
 	fN, okN := faktorHara[hara.N]
 	fP, okP := faktorHara[hara.P]
 	fK, okK := faktorHara[hara.K]
