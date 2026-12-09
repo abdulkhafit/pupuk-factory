@@ -2,6 +2,12 @@ import { useEffect, useState } from "react";
 import { KOMODITAS, TINGKAT_HARA, validasiForm } from "./lib/validasi.mjs";
 import { bacaAngka } from "./lib/angka.mjs";
 import { keCsv, NAMA_FILE_CSV } from "./lib/csv.mjs";
+import {
+  GAYA_HEADER_RIWAYAT,
+  GAYA_TABEL_RIWAYAT,
+  GAYA_TOMBOL_EKSPOR,
+  GAYA_WADAH_RIWAYAT,
+} from "./lib/tabel-riwayat.mjs";
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:8080";
 const FORM_KOSONG = { nama_petani: "", komoditas: "padi", luas_ha: "", hara_tanah: { n: "sedang", p: "sedang", k: "sedang" } };
@@ -85,17 +91,36 @@ export default function App() {
         <button type="submit">Hitung rekomendasi</button>
       </form>
       {pesan && <p>{pesan}</p>}
-      <h2>Riwayat</h2>
-      <button type="button" onClick={eksporCsv} disabled={daftar.length === 0}>
-        Export riwayat ke CSV
-      </button>
-      <ul>
-        {daftar.map((r) => (
-          <li key={r.id}>
-            #{r.id} {r.nama_petani || "(tanpa nama)"} · {r.komoditas} {r.luas_ha} ha · Urea {r.dosis.urea_kg} kg
-          </li>
-        ))}
-      </ul>
+      <div style={GAYA_HEADER_RIWAYAT}>
+        <h2 style={{ margin: 0 }}>Riwayat</h2>
+        <button type="button" onClick={eksporCsv} disabled={daftar.length === 0} style={GAYA_TOMBOL_EKSPOR}>
+          Export riwayat ke CSV
+        </button>
+      </div>
+      <div style={GAYA_WADAH_RIWAYAT}>
+        <table style={GAYA_TABEL_RIWAYAT}>
+          <thead>
+            <tr>
+              <th style={{ textAlign: "left" }}>ID</th>
+              <th style={{ textAlign: "left" }}>Nama</th>
+              <th style={{ textAlign: "left" }}>Komoditas</th>
+              <th style={{ textAlign: "right" }}>Luas (ha)</th>
+              <th style={{ textAlign: "right" }}>Urea (kg)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {daftar.map((r) => (
+              <tr key={r.id}>
+                <td>#{r.id}</td>
+                <td>{r.nama_petani || "(tanpa nama)"}</td>
+                <td>{r.komoditas}</td>
+                <td style={{ textAlign: "right" }}>{r.luas_ha}</td>
+                <td style={{ textAlign: "right" }}>{r.dosis.urea_kg}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </main>
   );
 }
