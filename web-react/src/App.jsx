@@ -61,7 +61,7 @@ export default function App() {
   const daftarTampil = filterRiwayat(daftar, filterKomoditas);
 
   function eksporCsv() {
-    const blob = new Blob([keCsv(daftar)], { type: "text/csv;charset=utf-8" });
+    const blob = new Blob([keCsv(daftarTampil)], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -105,7 +105,7 @@ export default function App() {
             ))}
           </select>
         </label>
-        <button type="button" onClick={eksporCsv} disabled={daftar.length === 0} style={GAYA_TOMBOL_EKSPOR}>
+        <button type="button" onClick={eksporCsv} disabled={daftarTampil.length === 0} style={GAYA_TOMBOL_EKSPOR}>
           Export riwayat ke CSV
         </button>
       </div>

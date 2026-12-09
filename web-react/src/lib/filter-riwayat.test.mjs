@@ -30,3 +30,15 @@ test("pilihan singkong saat tidak ada data singkong menghasilkan daftar kosong",
   const tanpaSingkong = daftar.filter((r) => r.komoditas !== "singkong");
   assert.deepEqual(filterRiwayat(tanpaSingkong, "singkong"), []);
 });
+
+test("filter menormalisasi huruf besar/kecil dan spasi komoditas", () => {
+  const campuran = [
+    { id: 1, komoditas: "Jagung " },
+    { id: 2, komoditas: "PADI" },
+    { id: 3, komoditas: " jagung" },
+  ];
+  assert.deepEqual(
+    filterRiwayat(campuran, "jagung").map((r) => r.id),
+    [1, 3],
+  );
+});
