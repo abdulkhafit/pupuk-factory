@@ -5,36 +5,37 @@ Status: **draft**. Kolom **Diisi kapan**: kode langkah pelatihan (⭐ = **minima
 | Area | Aturan | Diterapkan lewat | Diisi kapan | Status + bukti |
 |---|---|---|---|---|
 | Akses | Agent tidak push ke `main`; identitas bot, izin minimum | PAT fine-grained 1 repo / GitHub App | kantor |  |
-| Akses | Agent tidak mengubah file aturan | `opencode.jsonc` + langkah tolak + CODEOWNERS | H3S3-5 (opsional, dari `hasil-audit.md`) |  |
-| Akses | Agent hanya mengerjakan tiket yang ada + terbuka | langkah "Validasi tiket di Linear" (H3S3-4) | **H3S3-5** ⭐ (bukti H3S3-4) |  |
-| Approval | PR agent wajib 1 approval manusia (G2) | branch protection / review checklist | kantor |  |
-| Approval | Tiket dari error produksi diperiksa manusia sebelum agent (gerbang ✋) | `SENTRY_BUTUH_MANUSIA=true` (H3-0.3) | **H3S3-1** ⭐ |  |
+| Akses | Agent tidak mengubah file aturan | `opencode.jsonc` + langkah tolak + CODEOWNERS | H3S3-5 (opsional, dari `hasil-audit.md`) | ✅ `hasil-audit.md` #1–#4 (`.github/CODEOWNERS:3`, `agent.yml:153`, `opencode.jsonc:46,67`) |
+| Akses | Agent hanya mengerjakan tiket yang ada + terbuka | langkah "Validasi tiket di Linear" (H3S3-4) | **H3S3-5** ⭐ (bukti H3S3-4) | ✅ PR #21 (`aec2b79`, `agent.yml:63`) + uji sabotase tiket Done `PPK-18` (run `48224500171` ditolak sebelum agent jalan) |
+| Approval | PR agent wajib 1 approval manusia (G2) | branch protection / review checklist | kantor | ❌ branch protection `main` belum aktif (`hasil-audit.md` #18, HTTP 404); sementara pakai PR draft + `docs/checklist-review.md` |
+| Approval | Tiket dari error produksi diperiksa manusia sebelum agent (gerbang ✋) | `SENTRY_BUTUH_MANUSIA=true` (H3-0.3) | **H3S3-1** ⭐ | ✅ `SENTRY_BUTUH_MANUSIA=true` (`hasil-audit.md` #16); pada `PPK-20` (Sentry `GO-7`) kriteria diperbaiki manusia menjadi 404 saat data kosong + 200 saat ada data (±2 menit) sebelum pasang `siap-agent` |
 | Approval | Deploy produksi wajib persetujuan (G3) | environment protection | sudah terisi · kantor | ⏸ (tidak ada deploy di latihan) |
-| Approval | Temuan AI review berat (panic, keamanan) tidak boleh dilewati: merge ditahan sampai manusia memutuskan | review checklist / status check wajib | sudah terisi (bukti) · aturan: kantor | (bukti H3-0.3: AI review menemukan bug `/terbaru`, PR tetap di-merge) |
-| Biaya | Batas run agent per jam (rate limit pipeline) | `BATAS_DISPATCH_PER_JAM` | **H3S3-1** ⭐ |  |
-| Biaya | Tiket berlabel `siap-agent` lama tidak ikut dipicu saat bot menyala | pemantau Linear (bot) | **H3S3-1** | |
-| Biaya | Batas waktu + satu run per tiket | `timeout-minutes`, `concurrency` | H3S3-5 (opsional) |  |
-| Biaya | Batas token per panggilan | `MAX_TOKENS`, `MAX_DIFF_BYTES` | H3S3-5 (opsional) |  |
-| Biaya | Budget per squad + rate limit per pengguna | penyedia model / gateway klien | kantor |  |
-| Biaya | Biaya tiap run tercatat | jejak token di PR + komentar gagal | H3S3-5 (opsional, bukti H3S2) |  |
-| Secret | Secret hanya di Secrets / `.env` (tidak di repo, chat, log) | GitHub Secrets, `.gitignore`, `read -rsp` | **H3S3-5** ⭐ (audit + cek bersih H3S3-2) |  |
-| Secret | Tiap secret punya pemilik, cakupan, tanggal kedaluwarsa | `inventaris-secret.md` | H3S3-2 (inventaris) · lengkap di kantor |  |
-| Keamanan | Teks dari luar (tiket, Slack) tidak dieksekusi | `env:` di workflow, validasi kode di triage | H3S3-5 (opsional, dari audit) |  |
-| Keamanan | Instruksi sisipan di laporan ditolak | `triage/prompt.md` + kode | kantor (bukti uji Hari 2) |  |
-| Data | Model yang boleh menerima kode/data internal: ______ | kebijakan data klien | kantor (kebijakan data) |  |
-| Data | Data pribadi tidak masuk log/tiket | steering + review | kantor |  |
-| Audit | Setiap perubahan agent bisa ditelusuri: tiket → run → commit bot → PR → review → merge | Linear + Actions + PR | **H3S3-1** ⭐ |  |
+| Approval | Temuan AI review berat (panic, keamanan) tidak boleh dilewati: merge ditahan sampai manusia memutuskan | review checklist / status check wajib | sudah terisi (bukti) · aturan: kantor | ❌ (bukti H3-0.3: AI review PR #19 menemukan panic `/terbaru`, PR tetap di-merge karena belum memblokir) |
+| Biaya | Batas run agent per jam (rate limit pipeline) | `BATAS_DISPATCH_PER_JAM` | **H3S3-1** ⭐ | ✅ `BATAS_DISPATCH_PER_JAM=1` (`hasil-audit.md` #15) |
+| Biaya | Tiket berlabel `siap-agent` lama tidak ikut dipicu saat bot menyala | pemantau Linear (bot) | **H3S3-1** | ✅ terbukti di log bot: `PPK-9: siap-agent sejak sebelum bot menyala → dilewati` |
+| Biaya | Batas waktu + satu run per tiket | `timeout-minutes`, `concurrency` | H3S3-5 (opsional) | ✅ `hasil-audit.md` #5–#6 (`agent.yml:35,42,100`: `concurrency`, job 30m, agent 20m) |
+| Biaya | Batas token per panggilan | `MAX_TOKENS`, `MAX_DIFF_BYTES` | H3S3-5 (opsional) | ✅ `hasil-audit.md` #11–#12 (`ai-review.yml:49,53`: `MAX_DIFF_BYTES=60000`, `MAX_TOKENS=16000`) |
+| Biaya | Budget per squad + rate limit per pengguna | penyedia model / gateway klien | kantor | ⏸ diatur di penyedia/gateway kantor |
+| Biaya | Biaya tiap run tercatat | jejak token di PR + komentar gagal | H3S3-5 (opsional, bukti H3S2) | ✅ `hasil-audit.md` #8 (`agent.yml:139`) + bukti H3S2 (`hari3/biaya-run.csv`, PR #20 `$0.0066`) |
+| Secret | Secret hanya di Secrets / `.env` (tidak di repo, chat, log) | GitHub Secrets, `.gitignore`, `read -rsp` | **H3S3-5** ⭐ (audit + cek bersih H3S3-2) | ✅ `hasil-audit.md` #13–#14 (`git ls-files` tanpa `.env`, `git grep` pola token = 0) + scan `hari3/` bersih |
+| Secret | Tiap secret punya pemilik, cakupan, tanggal kedaluwarsa | `inventaris-secret.md` | H3S3-2 (inventaris) · lengkap di kantor | ❌ sebagian token (Linear, Slack, Sentry, Model AI) belum punya tanggal kedaluwarsa & `triage/.env` masih di 1 laptop (`hari3/inventaris-secret.md`) |
+| Keamanan | Teks dari luar (tiket, Slack) tidak dieksekusi | `env:` di workflow, validasi kode di triage | H3S3-5 (opsional, dari audit) | ✅ `hasil-audit.md` #10 (semua `github.event.*` masuk lewat `env:`/`group:`) |
+| Keamanan | Instruksi sisipan di laporan ditolak | `triage/prompt.md` + kode | kantor (bukti uji Hari 2) | ✅ terbukti pada `PPK-9` (prompt injection ditolak / tidak otomatis prioritas 1) |
+| Data | Model yang boleh menerima kode/data internal: ______ | kebijakan data klien | kantor (kebijakan data) | ⏸ menunggu penetapan gateway resmi kantor (latihan memakai data fiktif) |
+| Data | Data pribadi tidak masuk log/tiket | steering + review | kantor | ⏸ sebagian (dicek di steering & review; pesan Slack pelapor belum disaring otomatis) |
+| Audit | Setiap perubahan agent bisa ditelusuri: tiket → run → commit bot → PR → review → merge | Linear + Actions + PR | **H3S3-1** ⭐ | ✅ Sentry `GO-7` (`03:09Z`) → `PPK-20` + gerbang ✋ manusia → run `48220091468` (`03:20–03:23Z`) → commit `agent-bot` → PR #20 (`03:23Z`) + AI review → merge `abdulkhafit` (`03:50Z`, `895d864`). **Celah:** judul run `siap-agent` tidak memuat ID tiket; pembuat PR tercatat akun pemilik PAT (`abdulkhafit`, bukan GitHub App); percakapan agent & log bot hanya lokal di laptop |
 
 ## Area wajib manusia / dilarang untuk agent (isi)
 | Area / jenis perubahan | Wajib manusia (G1) | Dilarang untuk agent | Alasan |
 |---|---|---|---|
 | `.github/`, AGENTS.md, `opencode.jsonc` | | ✅ | aturan penilai tidak boleh diubah yang dinilai |
-| Dependency baru (`go.mod`, `package.json`) | | | |
-| Migrasi data / skema | | | |
-| | | | |
+| Dependency baru (`go.mod`, `package.json`) | ✅ | | risiko supply-chain, lisensi, dan kerentanan pihak ketiga |
+| Migrasi data / skema | ✅ | | perubahan irreversible berisiko merusak data produksi |
+| Auth, izin akses, dan secret/kriptografi | ✅ | | dampak keamanan tinggi bila salah logika |
 
 ## Gerbang yang boleh dilonggarkan nanti (syarat, lihat tangga otonomi di `roadmap-rollout.md`)
-- …
+- **Gerbang ✋ tiket Sentry (tangga 2 → 3/4):** boleh dilepas kembali (`SENTRY_BUTUH_MANUSIA=false`) untuk bug kategori tertentu hanya jika ≥ 9 dari 10 tiket Sentry terakhir kriterianya tidak perlu diedit manusia dan PR agent-nya merged tanpa revisi (tetap wajib 1 approval manusia G2 + CI hijau); gerbang dipasang kembali (`true`) bila ada 1 PR salah arah akibat kriteria bot.
+- **Batas `BATAS_DISPATCH_PER_JAM`:** boleh dinaikkan dari `1` ke `3–5` setelah budget/rate limit aktif di gateway kantor dan `rework rate` stabil rendah.
 
 ---
 

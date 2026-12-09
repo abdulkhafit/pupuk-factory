@@ -1,0 +1,22 @@
+pr,tiket,status_pr,komponen,model,token_masuk,token_keluar,token_berpikir,cache_baca,catatan
+9,UJI-1,ditutup,agent,,,,,,token agent tidak tercatat (PR sebelum Hari 3)
+10,PPK-6,merged,agent,,,,,,token agent tidak tercatat (PR sebelum Hari 3)
+11,UJI-1,ditutup,agent,,,,,,token agent tidak tercatat (PR sebelum Hari 3)
+11,UJI-1,ditutup,ai-review,deepseek-v4.1-flash-1017,1368,1623,1253,,
+12,PPK-5,merged,agent,,,,,,token agent tidak tercatat (PR sebelum Hari 3)
+12,PPK-5,merged,ai-review,deepseek-v4.1-flash-1017,1831,2614,2206,,
+13,PPK-7,merged,agent,,,,,,token agent tidak tercatat (PR sebelum Hari 3)
+13,PPK-7,merged,ai-review,deepseek-v4.1-flash-1017,2895,2864,2391,,
+14,,merged,ai-review,deepseek-v4.1-flash-1017,14855,7012,6190,,
+15,PPK-15,merged,agent,,,,,,token agent tidak tercatat (PR sebelum Hari 3)
+15,PPK-15,merged,ai-review,deepseek-v4.1-flash-1017,2156,3157,2566,,
+17,PPK-18,merged,agent,,,,,,token agent tidak tercatat (PR sebelum Hari 3)
+17,PPK-18,merged,ai-review,deepseek-v4.1-flash-1017,1679,1623,1239,,
+18,,merged,ai-review,deepseek-v4.1-flash-1017,22042,8192,8192,,
+19,,merged,ai-review,deepseek-v4.1-flash-1017,1863,2868,2384,,
+20,PPK-20,merged,agent,deepseek-v4.1-flash-1017,23941,1539,168,97920,
+20,PPK-20,merged,ai-review,deepseek-v4.1-flash-1017,1812,1562,1043,,
+,,-,triage,deepseek-v4.1-flash-1017,1242,1651,1516,0,mode kering (uji)
+,,-,triage,deepseek-v4.1-flash-1017,75,1045,860,1152,mode kering (uji)
+,,-,triage,deepseek-v4.1-flash-1017,66,286,226,1152,mode kering (uji)
+,,-,triage,deepseek-v4.1-flash-1017,63,332,292,1152,bot: pesan Slack (tanpa tiket)

@@ -13,7 +13,7 @@ Satu blok = satu tugas AI. Isi sesudah titik dua di baris **✏️** (baris lain
 - Tahap ④ · sedang/kuat (+ tool calling) · diatur di `opencode.jsonc` `model` + secret `MODEL_API_KEY`
 - ✏️ Model sekarang: deepseek-v4.1-flash-1017
 - ✏️ Batas token/run: `timeout-minutes` = 20 (langkah agent; 30 seluruh job)
-- ✏️ Bukti: H3S2: token agent PR #…
+- ✏️ Bukti: H3S2: token agent PR #20 (PPK-20): masuk 23.941 + cache 97.920, keluar 1.539 (berpikir 168 = 11%), 9 langkah, biaya $0.0048 · lulus CI 5/5 & merge tanpa rework
 - ✏️ Keputusan: pertahankan sementara (tool calling stabil & PR lulus CI); evaluasi biaya setelah angka H3S2 terkumpul
 
 ## AI review: diff → saran
