@@ -8,6 +8,7 @@ import {
   GAYA_TOMBOL_EKSPOR,
   GAYA_WADAH_RIWAYAT,
 } from "./lib/tabel-riwayat.mjs";
+import { PILIHAN_FILTER, SEMUA_FILTER, filterRiwayat } from "./lib/filter-riwayat.mjs";
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:8080";
 const FORM_KOSONG = { nama_petani: "", komoditas: "padi", luas_ha: "", hara_tanah: { n: "sedang", p: "sedang", k: "sedang" } };
@@ -16,6 +17,7 @@ export default function App() {
   const [form, setForm] = useState(FORM_KOSONG);
   const [pesan, setPesan] = useState("");
   const [daftar, setDaftar] = useState([]);
+  const [filterKomoditas, setFilterKomoditas] = useState(SEMUA_FILTER);
 
   async function muat() {
     try {
@@ -56,8 +58,10 @@ export default function App() {
   const ubah = (k) => (e) => setForm({ ...form, [k]: e.target.value });
   const ubahHara = (k) => (e) => setForm({ ...form, hara_tanah: { ...form.hara_tanah, [k]: e.target.value } });
 
+  const daftarTampil = filterRiwayat(daftar, filterKomoditas);
+
   function eksporCsv() {
-    const blob = new Blob([keCsv(daftar)], { type: "text/csv;charset=utf-8" });
+    const blob = new Blob([keCsv(daftarTampil)], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -93,7 +97,15 @@ export default function App() {
       {pesan && <p>{pesan}</p>}
       <div style={GAYA_HEADER_RIWAYAT}>
         <h2 style={{ margin: 0 }}>Riwayat</h2>
-        <button type="button" onClick={eksporCsv} disabled={daftar.length === 0} style={GAYA_TOMBOL_EKSPOR}>
+        <label>
+          Filter komoditas{" "}
+          <select value={filterKomoditas} onChange={(e) => setFilterKomoditas(e.target.value)}>
+            {PILIHAN_FILTER.map((k) => (
+              <option key={k}>{k}</option>
+            ))}
+          </select>
+        </label>
+        <button type="button" onClick={eksporCsv} disabled={daftarTampil.length === 0} style={GAYA_TOMBOL_EKSPOR}>
           Export riwayat ke CSV
         </button>
       </div>
@@ -109,15 +121,25 @@ export default function App() {
             </tr>
           </thead>
           <tbody>
-            {daftar.map((r) => (
-              <tr key={r.id}>
-                <td>#{r.id}</td>
-                <td>{r.nama_petani || "(tanpa nama)"}</td>
-                <td>{r.komoditas}</td>
-                <td style={{ textAlign: "right" }}>{r.luas_ha}</td>
-                <td style={{ textAlign: "right" }}>{r.dosis.urea_kg}</td>
+            {daftarTampil.length === 0 ? (
+              <tr>
+                <td colSpan={5} style={{ textAlign: "center", padding: 16 }}>
+                  {filterKomoditas === SEMUA_FILTER
+                    ? "Belum ada rekomendasi."
+                    : `Tidak ada rekomendasi dengan komoditas ${filterKomoditas}.`}
+                </td>
               </tr>
-            ))}
+            ) : (
+              daftarTampil.map((r) => (
+                <tr key={r.id}>
+                  <td>#{r.id}</td>
+                  <td>{r.nama_petani || "(tanpa nama)"}</td>
+                  <td>{r.komoditas}</td>
+                  <td style={{ textAlign: "right" }}>{r.luas_ha}</td>
+                  <td style={{ textAlign: "right" }}>{r.dosis.urea_kg}</td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
       </div>
